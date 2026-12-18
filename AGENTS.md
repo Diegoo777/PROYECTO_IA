@@ -31,8 +31,19 @@ y una pagina web moderna en HTML, CSS y JavaScript.
 - Interacciones suaves (estados hover/focus, confirmacion al eliminar y mensajes claros de estado vacio o error)
 - Diseno responsivo que se vea bien en escritorio y movil, cuidando contraste y accesibilidad
 
+## git y github
+
+- Mantener un archivo `.gitignore` para excluir la base de datos local (`api/gastos.db`), entornos virtuales (`.venv/`), cache de Python (`__pycache__/`, `*.pyc`), archivos `.env` y temporales del sistema
+- Mantener un `README.md` en la raiz con descripcion, requisitos e instrucciones de instalacion y ejecucion local
+- Escribir mensajes de commit claros, breves y descriptivos (por ejemplo: `feat:`, `fix:`, `docs:`, `style:`)
+- Trabajar nuevas funcionalidades o cambios grandes en ramas separadas (`feat/...`, `fix/...`) y mantener `main` siempre estable
+- Revisar `git status` y `git diff` antes de confirmar cambios para no subir archivos innecesarios ni datos sensibles
+- Respetar `.gitattributes` para mantener consistencia en saltos de linea al trabajar con GitHub Desktop
+
 ## limites
 
 - Nunca: instalar librerias extra
+- Nunca: subir credenciales, archivos `.env` ni la base de datos local (`api/gastos.db`) al repositorio
 - Preguntar siempre: antes de borrar registros de la base de datos
+- Preguntar siempre: antes de hacer `push`, `force-push`, borrar ramas o reescribir el historial de git
 - Siempre: usar context7 para informacion de librerias y el MCP de sqlite para verificar la base de datos

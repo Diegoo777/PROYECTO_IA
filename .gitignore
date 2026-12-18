@@ -1,0 +1,25 @@
+# Base de datos local
+api/gastos.db
+api/gastos.db-shm
+api/gastos.db-wal
+*.db
+*.sqlite
+*.sqlite3
+
+# Entornos virtuales y cache de Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variables de entorno y credenciales
+.env
+.env.*
+
+# Archivos temporales del sistema y editor
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+*.tmp

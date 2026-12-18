@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Control de Gastos Personales</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-text">
+        <p class="eyebrow">Finanzas personales</p>
+        <h1>Control de gastos</h1>
+      </div>
+      <div class="header-meta">
+        <span id="movimientos-count" class="count-pill" aria-live="polite">0 movimientos</span>
+      </div>
+    </header>
+
+    <div id="global-error" class="alert-banner" role="alert" hidden>
+      <div class="alert-content">
+        <strong class="alert-title">No se pudo conectar con el servidor</strong>
+        <p id="global-error-text" class="alert-text"></p>
+      </div>
+      <button type="button" id="retry-btn" class="btn btn-secondary btn-sm">Reintentar</button>
+    </div>
+
+    <section class="summary-grid" aria-label="Resumen financiero">
+      <article class="card summary-card summary-card--balance">
+        <div class="summary-header">
+          <span class="summary-label">Saldo actual</span>
+          <span class="summary-dot summary-dot--accent" aria-hidden="true"></span>
+        </div>
+        <p id="saldo-actual" class="summary-value tabular-nums">$0.00</p>
+        <p id="saldo-nota" class="summary-subtext">Balance neto acumulado</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Ingresos</span>
+          <span class="summary-dot summary-dot--income" aria-hidden="true"></span>
+        </div>
+        <p id="total-ingresos" class="summary-value summary-value--income tabular-nums">$0.00</p>
+        <p class="summary-subtext">Entradas registradas</p>
+      </article>
+
+      <article class="card summary-card">
+        <div class="summary-header">
+          <span class="summary-label">Gastos</span>
+          <span class="summary-dot summary-dot--expense" aria-hidden="true"></span>
+        </div>
+        <p id="total-gastos" class="summary-value summary-value--expense tabular-nums">$0.00</p>
+        <p class="summary-subtext">Salidas registradas</p>
+      </article>
+    </section>
+
+    <main class="workspace-grid">
+      <section class="card form-card" aria-labelledby="form-heading">
+        <div class="card-header">
+          <h2 id="form-heading">Nuevo movimiento</h2>
+          <p id="form-subtitle" class="card-subtitle">Registra un ingreso o un gasto</p>
+        </div>
+
+        <form id="movimiento-form" class="movement-form" novalidate>
+          <input type="hidden" id="movimiento-id" />
+
+          <fieldset class="field-group">
+            <legend class="field-label">Tipo</legend>
+            <div class="segmented-control" role="radiogroup" aria-label="Tipo de movimiento">
+              <label class="segment-option">
+                <input type="radio" name="tipo" value="gasto" checked />
+                <span class="segment-pill segment-pill--expense">Gasto</span>
+              </label>
+              <label class="segment-option">
+                <input type="radio" name="tipo" value="ingreso" />
+                <span class="segment-pill segment-pill--income">Ingreso</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field-group">
+            <label for="categoria" class="field-label">Categoría</label>
+            <input
+              id="categoria"
+              name="categoria"
+              type="text"
+              list="categorias-sugeridas"
+              maxlength="60"
+              placeholder="Ej. Alimentación, Salario, Transporte"
+              autocomplete="off"
+              required
+            />
+            <datalist id="categorias-sugeridas">
+              <option value="Alimentación"></option>
+              <option value="Transporte"></option>
+              <option value="Vivienda"></option>
+              <option value="Servicios"></option>
+              <option value="Salud"></option>
+              <option value="Entretenimiento"></option>
+              <option value="Educación"></option>
+              <option value="Salario"></option>
+              <option value="Freelance"></option>
+              <option value="Otros"></option>
+            </datalist>
+          </div>
+
+          <div class="field-group">
+            <label for="descripcion" class="field-label">Descripción</label>
+            <input
+              id="descripcion"
+              name="descripcion"
+              type="text"
+              maxlength="200"
+              placeholder="Ej. Compra semanal en supermercado"
+              required
+            />
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="monto" class="field-label">Monto</label>
+              <div class="input-prefix-wrap">
+                <span class="input-prefix" aria-hidden="true">$</span>
+                <input
+                  id="monto"
+                  name="monto"
+                  type="number"
+                  step="0.01"
+                  min="0.01"
+                  inputmode="decimal"
+                  class="tabular-nums"
+                  placeholder="0.00"
+                  required
+                />
+              </div>
+            </div>
+
+            <div class="field-group">
+              <label for="fecha" class="field-label">Fecha</label>
+              <input id="fecha" name="fecha" type="date" class="tabular-nums" required />
+            </div>
+          </div>
+
+          <p id="form-feedback" class="form-feedback" role="status" aria-live="polite" hidden></p>
+
+          <div class="form-actions">
+            <button type="submit" id="submit-btn" class="btn btn-primary">
+              Agregar movimiento
+            </button>
+            <button type="button" id="cancel-edit-btn" class="btn btn-secondary" hidden>
+              Cancelar edición
+            </button>
+          </div>
+        </form>
+      </section>
+
+      <section class="card list-card" aria-labelledby="list-heading">
+        <div class="list-header">
+          <div>
+            <h2 id="list-heading">Movimientos</h2>
+            <p class="card-subtitle">Historial ordenado por fecha más reciente</p>
+          </div>
+
+          <div class="filters-bar" role="search" aria-label="Filtrar movimientos">
+            <label class="sr-only" for="filtro-buscar">Buscar por descripción o categoría</label>
+            <input
+              id="filtro-buscar"
+              type="search"
+              placeholder="Buscar movimiento..."
+              autocomplete="off"
+            />
+
+            <label class="sr-only" for="filtro-tipo">Filtrar por tipo</label>
+            <select id="filtro-tipo" aria-label="Filtrar por tipo">
+              <option value="">Todos los tipos</option>
+              <option value="ingreso">Ingresos</option>
+              <option value="gasto">Gastos</option>
+            </select>
+
+            <label class="sr-only" for="filtro-categoria">Filtrar por categoría</label>
+            <select id="filtro-categoria" aria-label="Filtrar por categoría">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="loading-state" class="state-box" hidden>
+          <p class="state-title">Cargando movimientos...</p>
+        </div>
+
+        <div id="empty-state" class="state-box" hidden>
+          <p id="empty-title" class="state-title">Aún no hay movimientos registrados</p>
+          <p id="empty-subtitle" class="state-subtitle">
+            Usa el formulario para agregar tu primer ingreso o gasto.
+          </p>
+        </div>
+
+        <div id="table-wrap" class="table-wrap" hidden>
+          <table class="movements-table">
+            <thead>
+              <tr>
+                <th scope="col">Fecha</th>
+                <th scope="col">Descripción</th>
+                <th scope="col">Tipo</th>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="col-amount">Monto</th>
+                <th scope="col" class="col-actions">Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="movimientos-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="delete-dialog" class="confirm-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-body">
+      <h3 id="dialog-title">¿Eliminar movimiento?</h3>
+      <p id="dialog-message" class="dialog-message">
+        Esta acción quitará el registro permanentemente de la base de datos.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" id="dialog-cancel-btn" class="btn btn-secondary">Cancelar</button>
+        <button type="button" id="dialog-confirm-btn" class="btn btn-danger">Eliminar</button>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
